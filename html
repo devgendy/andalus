@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>حقيبة الطالب الإلكترونية | مجمع الأندلس التعليمي</title>
+  <meta name="description" content="بوابة أنيقة لروابط مجلدات Google Drive الخاصة بالمدرسة عبر بطاقات ملوّنة مع أيقونات.">
+  <style>
+    :root{
+      /* ألوان شعار الأندلس — أزرق + ذهبي */
+      --brand:#0D3A7F;        /* الأزرق الداكن */
+      --accent:#C49A3A;       /* الذهبي */
+      --brand-2:#F6F1E6;      /* خلفية فاتحة متناغمة */
+      --text:#1f2937;
+      --bg:#ffffff;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --shadow: 0 8px 24px rgba(0,0,0,.08);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1100px;margin-inline:auto;padding:24px}
+
+    /* شريط علوي */
+    .site-header{display:flex;align-items:center;gap:16px;padding:18px 24px;margin-bottom:8px;background:linear-gradient(135deg,var(--brand), var(--accent));color:#fff;border-bottom-left-radius:28px;border-bottom-right-radius:28px;box-shadow:var(--shadow)}
+    .logo{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:#fff;color:var(--brand);font-weight:800;box-shadow:var(--shadow);padding:6px}
+    .logo img{width:100%;height:100%;object-fit:contain;border-radius:12px}
+    .title{display:flex;flex-direction:column}
+    .title h1{margin:0;font-size:clamp(20px,3vw,28px)}
+    .title small{opacity:.95}
+
+    /* شريط أدوات */
+    .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:20px 0}
+    .search{flex:1 1 280px;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--brand-2);border-radius:999px;padding:10px 14px;box-shadow:var(--shadow)}
+    .search input{border:0;outline:0;flex:1;background:transparent;font-size:16px}
+    .tag{padding:8px 12px;border-radius:999px;background:var(--brand-2);color:var(--brand);cursor:pointer;font-weight:600;border:1.5px solid transparent}
+    .tag.active{background:#fff;border-color:var(--brand)}
+
+    /* الشبكة */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{display:block;background:var(--card);border:1.5px solid #eee;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;isolation:isolate;transition:transform .15s ease, box-shadow .2s ease,border-color .2s ease}
+    .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);border-color:var(--brand-2)}
+    .icon{width:42px;height:42px;border-radius:12px;background:var(--brand-2);display:grid;place-items:center;margin-bottom:10px}
+    .card h3{margin:6px 0 8px;font-size:18px}
+    .card p{margin:0;color:var(--muted);font-size:14px}
+    .badge{position:absolute;top:12px;left:12px;background:var(--brand);color:#fff;font-size:12px;padding:6px 10px;border-radius:999px}
+
+    footer{margin:36px 0 18px;color:var(--muted);text-align:center;font-size:14px}
+    .hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+    /* أزرار */
+    .btn{display:inline-flex;justify-content:center;align-items:center;padding:14px 16px;border-radius:12px;border:2px solid var(--brand);background:var(--brand);color:#fff;font-weight:800;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s ease, background .2s ease}
+    .btn:hover{transform:translateY(-2px)}
+    .btn-outline{background:#fff;color:var(--brand)}
+    .btn.small{padding:10px 12px;font-size:14px}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60}
+    .modal{background:#fff;width:min(820px,92vw);max-height:min(86vh,720px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:22px;box-shadow:var(--shadow);padding:20px 20px 24px}
+    .modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .modal-top h2{margin:0;font-size:22px}
+    .close{background:transparent;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--text)}
+    .grid-modal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+    .grid-grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+
+    [hidden]{display:none !important}
+    .fab{position:fixed;inset-inline-start:18px;inset-block-end:calc(18px + env(safe-area-inset-bottom));background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 16px;box-shadow:0 12px 26px rgba(0,0,0,.25);font-weight:700;cursor:pointer;z-index:80}
+    .grid-weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+  @media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);border-color:var(--brand-2)}}
+@media (max-width:600px){
+  .site-header{flex-direction:column;align-items:center;text-align:center;gap:10px;padding:16px 18px}
+  .title h1{font-size:22px}
+  .toolbar{gap:10px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .grid-modal{grid-template-columns:1fr}
+  .grid-grades{grid-template-columns:repeat(2,1fr)}
+  .grid-weeks{grid-template-columns:repeat(2,1fr)}
+  .btn,.tag{min-height:44px}
+}
+@media (min-width:601px) and (max-width:899px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .grid-weeks{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:900px){
+  .grid-weeks{grid-template-columns:repeat(4,1fr)}
+}
+.btn[disabled]{opacity:.55;cursor:not-allowed;pointer-events:none;background:#e5e7eb;border-color:#e5e7eb;color:#6b7280}
+.btn.btn-outline[disabled]{background:#f3f4f6;border-color:#e5e7eb;color:#9ca3af}
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo" aria-label="شعار المدرسة"><img src="logo.png" alt="شعار مجمع الأندلس التعليمي"></div>
+    <div class="title">
+      <h1>حقيبة الطالب الإلكترونية</h1>
+      <small>بوابة موحّدة لروابط المجلدات والملفات المهمة</small>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="toolbar" role="search">
+      <div class="search" aria-label="ابحث">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="ابحث هنا…" />
+      </div>
+    </div>
+
+    <div class="grid" id="cards">
+      <a class="card" href="#" id="weeklyCard" data-tags="رسالة أسبوعية">
+        <span class="badge">01</span>
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>الرسالة الأسبوعية</h3>
+        <p>الأسبوع الحالي أو الأسابيع السابقة</p>
+      </a>
+      <a class="card" href="#" id="periodicCard" data-tags="متطلبات دورية مشاريع قرطاسية">
+        <span class="badge">02</span>
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 7h8M8 11h8M8 15h6" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>المتطلبات الدورية</h3>
+        <p>مشاريع الطلبة أو المتطلبات القرطاسية</p>
+      </a>
+      <a class="card" href="#" id="contactCard" data-tags="تواصل هواتف">
+        <span class="badge">03</span>
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 16.5v2a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3.5 5.18 2 2 0 0 1 5.5 3h2a2 2 0 0 1 2 1.72c.1.74.26 1.46.47 2.15a2 2 0 0 1-.45 2.11L8.1 10.9a16 16 0 0 0 5 5l1.92-1.42a2 2 0 0 1 2.11-.45c.69.21 1.41.37 2.15.47A2 2 0 0 1 21 16.5Z" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>أرقام التواصل</h3>
+        <p>أرقام عامة أو هواتف معلمي الصفوف</p>
+      </a>
+      <a class="card" href="#" id="policiesCard" data-tags="سياسات أنظمة عمل تقويم زي">
+        <span class="badge">04</span>
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 7h8M8 11h8M8 15h6" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>أنظمة العمل والسياسات</h3>
+        <p>ملفات PDF: الأنظمة والسياسات المدرسية</p>
+      </a>
+      <a class="card" href="#" id="learningCard" data-tags="مصادر تعلم مكتبات">
+        <span class="badge">05</span>
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.5"/><path d="M8 10h8M8 14h6" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>مصادر التعلم</h3>
+        <p>مصادر التعلم الرئيسة أو المساندة</p>
+      </a>
+      <a class="card" href="#" id="shortExamsCard" data-tags="اختبارات قصيرة تدريبات إثرائية جداول">
+        <span class="badge">06</span>
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 2v4M17 2v4M4 9h16" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>الاختبارات القصيرة</h3>
+        <p>التدريبات الإثرائية أو جداول الاختبارات القصيرة</p>
+      </a>
+      <a class="card" href="#" id="termExamsCard" data-tags="اختبارات فصلية منتصف نهاية جداول كراسة بث مباشر أوائل">
+        <span class="badge">07</span>
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.5"/><path d="M8 10h8M8 14h6" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>الاختبارات الفصلية</h3>
+        <p>منتصف/نهاية الفصل → جداول، كراسة أولى، إثرائيات…</p>
+      </a>
+    </div>
+
+    <!-- نافذة الرسالة الأسبوعية -->
+    <div class="modal-backdrop" id="modalWeekly" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalWeeklyTitle">
+        <div class="modal-top">
+          <h2 id="modalWeeklyTitle">الرسالة الأسبوعية</h2>
+          <button class="close" id="closeWeekly" aria-label="إغلاق">×</button>
+        </div>
+
+        <!-- خطوة 1: اختيار نوع الفترة -->
+        <div id="weeklyHome">
+          <p class="muted">اختر الفترة:</p>
+          <div class="grid-modal">
+            <button class="btn" id="btnCurrentWeek">الأسبوع الحالي</button>
+            <button class="btn btn-outline" id="btnPrevWeeks">الأسابيع السابقة</button>
+          </div>
+        </div>
+
+        <!-- خطوة 2: الأسبوع الحالي → اختيار الصف -->
+        <div id="weeklyCurrent" hidden>
+          <button class="btn btn-outline small" id="backToHome1">◀ رجوع</button>
+          <h3 style="margin:10px 0 0">اختر الصف (الأسبوع الحالي)</h3>
+          <div class="grid-grades" id="currentGrades"></div>
+        </div>
+
+        <!-- خطوة 2 (بديلة): الأسابيع السابقة → اختيار الفصل -->
+        <div id="weeklyPrevTerm" hidden>
+          <button class="btn btn-outline small" id="backToHome2">◀ رجوع</button>
+          <h3 style="margin:10px 0 0">اختر الفصل الدراسي</h3>
+          <div class="grid-modal">
+            <button class="btn" data-term="1">الفصل الدراسي الأول</button>
+            <button class="btn btn-outline" data-term="2">الفصل الدراسي الثاني</button>
+          </div>
+        </div>
+
+        <!-- خطوة 3: اختيار الأسبوع (1–10) -->
+        <div id="weeklyPrevWeek" hidden>
+          <button class="btn btn-outline small" id="backToTerm">◀ رجوع</button>
+          <h3 style="margin:10px 0 0" id="prevWeeksTitle">اختر الأسبوع</h3>
+          <div class="grid-weeks" id="prevWeeksGrid"></div>
+        </div>
+
+        <!-- خطوة 4: اختيار الصف ثم فتح PDF -->
+        <div id="weeklyPrevGrade" hidden>
+          <button class="btn btn-outline small" id="backToPrevWeeks">◀ رجوع</button>
+          <h3 style="margin:10px 0 0" id="prevGradesTitle">اختر الصف</h3>
+          <div class="grid-grades" id="prevGradesGrid"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- نافذة المتطلبات الدورية -->
+    <div class="modal-backdrop" id="modalPeriodic" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalPeriodicTitle">
+        <div class="modal-top">
+          <h2 id="modalPeriodicTitle">المتطلبات الدورية</h2>
+          <button class="close" id="closePeriodic" aria-label="إغلاق">×</button>
+        </div>
+
+        <!-- خطوة 1: اختيار النوع -->
+        <div id="periodicHome">
+          <p class="muted">اختر النوع:</p>
+          <div class="grid-modal">
+            <button class="btn" id="btnProjects">مشاريع الطلبة</button>
+            <button class="btn btn-outline" id="btnStationery">المتطلبات القرطاسية</button>
+          </div>
+        </div>
+
+        <!-- مشاريع الطلبة: اختيار الفترة (منتصف/نهاية × فصل) -->
+        <div id="periodicProjectsTerm" hidden>
+          <button class="btn btn-outline small" id="backPeriodicHome1">◀ رجوع</button>
+          <h3 style="margin:10px 0 0">اختر الفترة</h3>
+          <div class="grid-modal">
+            <button class="btn" data-ptype="t1_mid">منتصف الفصل الأول</button>
+            <button class="btn btn-outline" data-ptype="t1_end">نهاية الفصل الأول</button>
+            <button class="btn" data-ptype="t2_mid">منتصف الفصل الثاني</button>
+            <button class="btn btn-outline" data-ptype="t2_end">نهاية الفصل الثاني</button>
+          </div>
+        </div>
+
+        <!-- مشاريع الطلبة: اختيار الصف -->
+        <div id="periodicProjectsGrade" hidden>
+          <button class="btn btn-outline small" id="backPeriodicProjectsTerm">◀ رجوع</button>
+          <h3 style="margin:10px 0 0" id="projectsGradesTitle">اختر الصف</h3>
+          <div class="grid-grades" id="projectsGrades"></div>
+        </div>
+
+        <!-- المتطلبات القرطاسية: اختيار الصف -->
+        <div id="periodicStationery" hidden>
+          <button class="btn btn-outline small" id="backPeriodicHome2">◀ رجوع</button>
+          <h3 style="margin:10px 0 0">اختر الصف</h3>
+          <div class="grid-grades" id="stationeryGrades"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- نافذة أرقام التواصل -->
+    <div class="modal-backdrop" id="modalContacts" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalContactsTitle">
+        <div class="modal-top">
+          <h2 id="modalContactsTitle">أرقام التواصل</h2>
+          <button class="close" id="closeContacts" aria-label="إغلاق">×</button>
+        </div>
+        <!-- خطوة 1: اختيار النوع -->
+        <div id="contactsHome">
+          <p class="muted">اختر نوع الأرقام:</p>
+          <div class="grid-modal">
+            <button class="btn" id="btnGeneralContacts">أرقام عامة للتواصل</button>
+            <button class="btn btn-outline" id="btnTeacherPhones">هواتف معلمي الصفوف</button>
+          </div>
+        </div>
+        <!-- خطوة 2: اختيار الصف للمعلمين -->
+        <div id="contactsGrades" hidden>
+          <button class="btn btn-outline small" id="backContactsHome">◀ رجوع</button>
+          <h3 style="margin:10px 0 0">اختر الصف</h3>
+          <div class="grid-grades" id="contactsGradesGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة أنظمة العمل والسياسات -->
+    <div class="modal-backdrop" id="modalPolicies" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalPoliciesTitle">
+        <div class="modal-top">
+          <h2 id="modalPoliciesTitle">أنظمة العمل والسياسات</h2>
+          <button class="close" id="closePolicies" aria-label="إغلاق">×</button>
+        </div>
+        <p class="muted">اختر من القائمة لفتح الملف:</p>
+        <div class="grid-modal" id="policiesGrid">
+          <button class="btn" data-policy="daily_timing">التوقيت اليومي للحصص الدراسية</button>
+          <button class="btn btn-outline" data-policy="apps_hw">مواعيد التطبيقات والواجات الورقي والإلكترونية</button>
+          <button class="btn" data-policy="exams_schedules">جداول الاختبارات</button>
+          <button class="btn btn-outline" data-policy="uniform">الزي المدرسي</button>
+          <button class="btn" data-policy="ethics">الميثاق الأخلاقي</button>
+          <button class="btn btn-outline" data-policy="school_policies">سياسات المدرسة</button>
+          <button class="btn" data-policy="parent_calendar">التقويم السنوي لولي الأمر</button>
+          <button class="btn btn-outline" data-policy="surveys">الاستبانات واستطلاعات الرأي</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة مصادر التعلم -->
+    <div class="modal-backdrop" id="modalLearning" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalLearningTitle">
+        <div class="modal-top">
+          <h2 id="modalLearningTitle">مصادر التعلم</h2>
+          <button class="close" id="closeLearning" aria-label="إغلاق">×</button>
+        </div>
+        <p class="muted">اختر نوع المصدر:</p>
+        <div class="grid-modal">
+          <button class="btn" id="btnLearnMain">مصادر التعلم الرئيسة</button>
+          <button class="btn btn-outline" id="btnLearnSupport">مصادر التعلم المساندة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة الاختبارات القصيرة -->
+    <div class="modal-backdrop" id="modalShortExams" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalShortExamsTitle">
+        <div class="modal-top">
+          <h2 id="modalShortExamsTitle">الاختبارات القصيرة</h2>
+          <button class="close" id="closeShortExams" aria-label="إغلاق">×</button>
+        </div>
+        <p class="muted">اختر:</p>
+        <div class="grid-modal">
+          <button class="btn" id="btnShortEnrichment">التدريبات الإثرائية</button>
+          <button class="btn btn-outline" id="btnShortSchedules">جداول الاختبارات القصيرة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة الاختبارات الفصلية -->
+    <div class="modal-backdrop" id="modalTermExams" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTermExamsTitle">
+        <div class="modal-top">
+          <h2 id="modalTermExamsTitle">الاختبارات الفصلية</h2>
+          <button class="close" id="closeTermExams" aria-label="إغلاق">×</button>
+        </div>
+
+        <!-- خطوة 1: اختيار الفترة (منتصف/نهاية × الفصل) -->
+        <div id="termExamsHome">
+          <p class="muted">اختر الفترة:</p>
+          <div class="grid-modal">
+            <button class="btn" data-etype="t1_mid">منتصف الفصل الأول</button>
+            <button class="btn btn-outline" data-etype="t1_end">نهاية الفصل الأول</button>
+            <button class="btn" data-etype="t2_mid">منتصف الفصل الثاني</button>
+            <button class="btn btn-outline" data-etype="t2_end">نهاية الفصل الثاني</button>
+          </div>
+        </div>
+
+        <!-- خطوة 2: قائمة العناصر لكل فترة -->
+        <div id="termExamsMenu" hidden>
+          <button class="btn btn-outline small" id="backTermExamsHome">◀ رجوع</button>
+          <h3 style="margin:10px 0 0" id="termExamsMenuTitle">اختر العنصر</h3>
+          <div class="grid-modal" id="termExamsMenuGrid">
+            <button class="btn" data-ekey="schedule">جدول الاختبارات</button>
+            <button class="btn btn-outline" data-ekey="booklet1_schedules">جداول اختبارات الكراسة الأولى</button>
+            <button class="btn" data-ekey="enrichment">التدريبات الإثرائية</button>
+            <button class="btn btn-outline" data-ekey="scope_subjects">القدر المطلوب والمادة الداخلة في الاختبارات</button>
+            <button class="btn" data-ekey="oral_syllabus">مقرر الاختبارات الشفوية</button>
+            <button class="btn btn-outline" data-ekey="video_links">روابط الفيديوهات التعليمية</button>
+            <button class="btn" data-ekey="livestream_schedules">جداول وروابط البث المباشر</button>
+            <button class="btn btn-outline" data-ekey="top_students">أوائل الطلبة</button>
+          </div>
+        </div>
+
+        <!-- خطوة 3: اختيار الصف (عند التدريبات الإثرائية) -->
+        <div id="termExamsGrades" hidden>
+          <button class="btn btn-outline small" id="backTermExamsMenu">◀ رجوع</button>
+          <h3 style="margin:10px 0 0" id="termExamsGradesTitle">اختر الصف — التدريبات الإثرائية</h3>
+          <div class="grid-grades" id="termExamsGradesGrid"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>© مجمع الأندلس التعليمي — بوابة حقيبة الطالب الإلكترونية. منذ 1993</footer>
+  </div>
+
+  <button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ العودة للأعلى</button>
+
+  <script>
+  /********************
+   * بوابة حقيبة الطالب — سكربت منظم ومشروح
+   * يعمل بدون أخطاء مع فتح الروابط في تبويب جديد دائمًا
+   ********************/
+
+  /*====================
+    1) البحث في البطاقات
+  ====================*/
+  const q = document.getElementById('q');
+  function applyFilter(){
+    const cards = [...document.querySelectorAll('#cards .card')];
+    const text = (q?.value||'').trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(card=>{
+      const hay = (card.innerText + ' ' + (card.dataset.tags||'')).toLowerCase();
+      const show = hay.includes(text);
+      card.style.display = show ? 'block' : 'none';
+      if(show) shown++;
+    });
+  }
+  q?.addEventListener('input', applyFilter);
+  applyFilter();
+
+  /*====================
+    2) أدوات الروابط
+      - تحويل روابط Google Drive إلى وضع المعاينة /preview
+      - فتح دائم في تبويب جديد عبر <a target="_blank">
+  ====================*/
+  function toPreview(url){
+    if(!url) return null;
+    try{
+      const u = new URL(url, location.href);
+      const isDrive = u.hostname.includes('drive.google.');
+      // استخرج FILE_ID من المسار /file/d/FILE_ID/... أو من ?id=
+      const idFromPath = (u.pathname.match(/\/file\/d\/([^/]+)/) || [])[1];
+      const id = idFromPath || u.searchParams.get('id');
+      const rk = u.searchParams.get('resourcekey');
+      if(isDrive && id){
+        return `https://drive.google.com/file/d/${id}/preview${rk?`?resourcekey=${encodeURIComponent(rk)}`:''}`;
+      }
+      // لباقي الروابط (PDF أو غيره) نعيدها كما هي — المتصفح سيعرضها في تبويب جديد
+      return u.href;
+    }catch{ return url; }
+  }
+  function openInNewTab(url){
+    const finalUrl = toPreview(url);
+    if(!finalUrl){ console.warn('لا يوجد رابط صالح لفتحه'); return; }
+    const a = document.createElement('a');
+    a.href = finalUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /*====================
+    3) الرسالة الأسبوعية
+      تدفق: الصفحة الرئيسية → (الأسبوع الحالي | الأسابيع السابقة)
+            الأسابيع السابقة → (فصل) → (أسبوع 1..10) → (صف 1..6)
+  ====================*/
+  // عناصر المودال
+  const weeklyCard = document.getElementById('weeklyCard');
+  const modalWeekly = document.getElementById('modalWeekly');
+  const closeWeekly = document.getElementById('closeWeekly');
+  const weeklyHome = document.getElementById('weeklyHome');
+  const weeklyCurrent = document.getElementById('weeklyCurrent');
+  const weeklyPrevTerm = document.getElementById('weeklyPrevTerm');
+  const weeklyPrevWeek = document.getElementById('weeklyPrevWeek');
+  const weeklyPrevGrade = document.getElementById('weeklyPrevGrade');
+
+  const currentGrades = document.getElementById('currentGrades');
+  const prevWeeksGrid = document.getElementById('prevWeeksGrid');
+  const prevGradesGrid = document.getElementById('prevGradesGrid');
+  const prevWeeksTitle = document.getElementById('prevWeeksTitle');
+  const prevGradesTitle = document.getElementById('prevGradesTitle');
+
+  let selTerm = 1; // 1: الأول، 2: الثاني
+  let selWeek = 1; // 1..10 للأسابيع السابقة
+
+  // إظهار/إخفاء خطوات المودال
+  function showWeekly(step){
+    weeklyHome.hidden = step!==0;
+    weeklyCurrent.hidden = step!==1;
+    weeklyPrevTerm.hidden = step!==2;
+    weeklyPrevWeek.hidden = step!==3;
+    weeklyPrevGrade.hidden = step!==4;
+  }
+  function openWeekly(){ modalWeekly.hidden=false; document.body.style.overflow='hidden'; showWeekly(0); }
+  function closeWeeklyModal(){ modalWeekly.hidden=true; document.body.style.overflow=''; }
+
+  // فتح وإغلاق المودال
+  weeklyCard?.addEventListener('click', e=>{ e.preventDefault(); openWeekly(); });
+  closeWeekly?.addEventListener('click', closeWeeklyModal);
+  modalWeekly?.addEventListener('click', e=>{ if(e.target===modalWeekly) closeWeeklyModal(); });
+
+  // تنقل داخل الرسالة الأسبوعية
+  document.getElementById('btnCurrentWeek')?.addEventListener('click', ()=>{ buildCurrentGrades(); showWeekly(1); });
+  document.getElementById('btnPrevWeeks')?.addEventListener('click', ()=>{ showWeekly(2); });
+  document.getElementById('backToHome1')?.addEventListener('click', ()=> showWeekly(0));
+  document.getElementById('backToHome2')?.addEventListener('click', ()=> showWeekly(0));
+  document.getElementById('backToTerm')?.addEventListener('click', ()=> showWeekly(2));
+  document.getElementById('backToPrevWeeks')?.addEventListener('click', ()=> showWeekly(3));
+
+  // اختيار الفصل للأسابيع السابقة
+  weeklyPrevTerm?.querySelectorAll('[data-term]')?.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      selTerm = parseInt(btn.getAttribute('data-term'),10); selWeek = 1;
+      buildPrevWeeks(10); showWeekly(3);
+    });
+  });
+
+  // بناء شبكة أسابيع 1..10
+  function buildPrevWeeks(n){
+    prevWeeksGrid.innerHTML='';
+    prevWeeksTitle.textContent = `اختر الأسبوع — ${selTerm===1? 'الفصل الدراسي الأول':'الفصل الدراسي الثاني'}`;
+    for(let i=1;i<=n;i++){
+      const b=document.createElement('button');
+      b.className='btn btn-outline';
+      b.textContent=`الأسبوع ${i}`;
+      b.addEventListener('click', ()=>{ selWeek=i; buildPrevGrades(); showWeekly(4); });
+      prevWeeksGrid.appendChild(b);
+    }
+  }
+
+  // بناء شبكة الصفوف للأسابيع السابقة
+  function buildPrevGrades(){
+    prevGradesGrid.innerHTML='';
+    const labels=['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع','الصف الخامس','الصف السادس'];
+    for(let g=1; g<=6; g++){
+      const b=document.createElement('button');
+      b.className='btn btn-outline';
+      b.textContent=labels[g-1];
+      b.addEventListener('click', ()=> openPrevPDF(selTerm, selWeek, g));
+      prevGradesGrid.appendChild(b);
+    }
+    prevGradesTitle.textContent = `اختر الصف — الأسبوع ${selWeek} (${selTerm===1?'الفصل الأول':'الفصل الثاني'})`;
+  }
+
+  // بناء شبكة الصفوف للأسبوع الحالي
+  function buildCurrentGrades(){
+    currentGrades.innerHTML='';
+    const labels=['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع','الصف الخامس','الصف السادس'];
+    for(let g=1; g<=6; g++){
+      const b=document.createElement('button');
+      b.className='btn btn-outline';
+      b.textContent=labels[g-1];
+      b.addEventListener('click', ()=> openCurrentPDF(g));
+      currentGrades.appendChild(b);
+    }
+  }
+
+  // خرائط الروابط — املأها بروابط PDF مباشرة (أي صيغة Drive مدعومة)
+  // الأسبوع الحالي: صف 1..6
+  const CURRENT_WEEK_PDFS = {
+    1: 'https://drive.google.com/file/d/1xDzgCABTQUXNS93YYnHmLeeJeyzFhJHk/preview',
+    2: 'https://drive.google.com/file/d/1xDzgCABTQUXNS93YYnHmLeeJeyzFhJHk/preview',
+    3: 'https://drive.google.com/file/d/1xDzgCABTQUXNS93YYnHmLeeJeyzFhJHk/preview',
+    4: 'https://drive.google.com/file/d/1xDzgCABTQUXNS93YYnHmLeeJeyzFhJHk/preview',
+    5: 'https://drive.google.com/file/d/1xDzgCABTQUXNS93YYnHmLeeJeyzFhJHk/preview',
+    6: 'https://drive.google.com/file/d/1xDzgCABTQUXNS93YYnHmLeeJeyzFhJHk/preview'
+  };
+
+  // الأسابيع السابقة: المفتاح t{term}-{week}-{grade}
+  const PREV_WEEK_PDFS = {
+    // مثال:
+    // 't1-1-1': 'https://drive.google.com/file/d/FILE_ID/preview',
+    // 't2-10-6': 'https://drive.google.com/file/d/FILE_ID/preview',
+  };
+  function keyPrev(t,w,g){ return `t${t}-${w}-${g}`; }
+
+  function openCurrentPDF(g){
+    const url = CURRENT_WEEK_PDFS[g];
+    if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+      alert('⚠️ ضع رابط PDF للأسبوع الحالي للصف '+g);
+      return;
+    }
+    openInNewTab(url);
+  }
+  function openPrevPDF(t,w,g){
+    const url = PREV_WEEK_PDFS[keyPrev(t,w,g)];
+    if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+      alert(`⚠️ ضع رابط PDF للفصل ${t===1?'الأول':'الثاني'} — الأسبوع ${w} — الصف ${g}`);
+      return;
+    }
+    openInNewTab(url);
+  }
+
+  /*====================
+    4) المتطلبات الدورية
+  ====================*/
+  const periodicCard = document.getElementById('periodicCard');
+  const modalPeriodic = document.getElementById('modalPeriodic');
+  const closePeriodic = document.getElementById('closePeriodic');
+  const periodicHome = document.getElementById('periodicHome');
+  const periodicProjectsTerm = document.getElementById('periodicProjectsTerm');
+  const periodicProjectsGrade = document.getElementById('periodicProjectsGrade');
+  const periodicStationery = document.getElementById('periodicStationery');
+  const projectsGrades = document.getElementById('projectsGrades');
+  const projectsGradesTitle = document.getElementById('projectsGradesTitle');
+  const stationeryGrades = document.getElementById('stationeryGrades');
+
+  let selProjectType = 't1_mid';
+
+  function showPeriodic(step){
+    periodicHome.hidden = step!==0;
+    periodicProjectsTerm.hidden = step!==1;
+    periodicProjectsGrade.hidden = step!==2;
+    periodicStationery.hidden = step!==3;
+  }
+  function openPeriodic(){ modalPeriodic.hidden=false; document.body.style.overflow='hidden'; showPeriodic(0); }
+  function closePeriodicModal(){ modalPeriodic.hidden=true; document.body.style.overflow=''; }
+
+  periodicCard?.addEventListener('click', e=>{ e.preventDefault(); openPeriodic(); });
+  closePeriodic?.addEventListener('click', closePeriodicModal);
+  modalPeriodic?.addEventListener('click', e=>{ if(e.target===modalPeriodic) closePeriodicModal(); });
+
+  document.getElementById('btnProjects')?.addEventListener('click', ()=>{ showPeriodic(1); });
+  document.getElementById('btnStationery')?.addEventListener('click', ()=>{ buildStationeryGrades(); showPeriodic(3); });
+  document.getElementById('backPeriodicHome1')?.addEventListener('click', ()=> showPeriodic(0));
+  document.getElementById('backPeriodicHome2')?.addEventListener('click', ()=> showPeriodic(0));
+  document.getElementById('backPeriodicProjectsTerm')?.addEventListener('click', ()=> showPeriodic(1));
+
+  // اختيار الفترة لمشاريع الطلبة
+  periodicProjectsTerm?.querySelectorAll('[data-ptype]')?.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      selProjectType = btn.getAttribute('data-ptype');
+      buildProjectsGrades(selProjectType); showPeriodic(2);
+    });
+  });
+
+  function buildProjectsGrades(ptype){
+    projectsGrades.innerHTML='';
+    const labels=['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع','الصف الخامس','الصف السادس'];
+    const titleMap={t1_mid:'منتصف الفصل الأول', t1_end:'نهاية الفصل الأول', t2_mid:'منتصف الفصل الثاني', t2_end:'نهاية الفصل الثاني'};
+    projectsGradesTitle.textContent = 'اختر الصف — ' + (titleMap[ptype]||'مشاريع الطلبة');
+    for(let g=1; g<=6; g++){
+      const b=document.createElement('button'); b.className='btn btn-outline'; b.textContent=labels[g-1];
+      b.addEventListener('click', ()=> openProjectPDF(ptype, g));
+      projectsGrades.appendChild(b);
+    }
+  }
+
+  function buildStationeryGrades(){
+    stationeryGrades.innerHTML='';
+    const labels=['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع','الصف الخامس','الصف السادس'];
+    for(let g=1; g<=6; g++){
+      const b=document.createElement('button'); b.className='btn btn-outline'; b.textContent=labels[g-1];
+      b.addEventListener('click', ()=> openStationeryPDF(g));
+      stationeryGrades.appendChild(b);
+    }
+  }
+
+  // خرائط الروابط — بدّل #PUT_... بروابطك
+  const PERIODIC_PDFS = {
+    projects: {
+      t1_mid: { 1:'#PUT_P_T1_MID_G1', 2:'#PUT_P_T1_MID_G2', 3:'#PUT_P_T1_MID_G3', 4:'#PUT_P_T1_MID_G4', 5:'#PUT_P_T1_MID_G5', 6:'#PUT_P_T1_MID_G6' },
+      t1_end: { 1:'#PUT_P_T1_END_G1', 2:'#PUT_P_T1_END_G2', 3:'#PUT_P_T1_END_G3', 4:'#PUT_P_T1_END_G4', 5:'#PUT_P_T1_END_G5', 6:'#PUT_P_T1_END_G6' },
+      t2_mid: { 1:'#PUT_P_T2_MID_G1', 2:'#PUT_P_T2_MID_G2', 3:'#PUT_P_T2_MID_G3', 4:'#PUT_P_T2_MID_G4', 5:'#PUT_P_T2_MID_G5', 6:'#PUT_P_T2_MID_G6' },
+      t2_end: { 1:'#PUT_P_T2_END_G1', 2:'#PUT_P_T2_END_G2', 3:'#PUT_P_T2_END_G3', 4:'#PUT_P_T2_END_G4', 5:'#PUT_P_T2_END_G5', 6:'#PUT_P_T2_END_G6' }
+    },
+    stationery: { 1:'#PUT_S_G1', 2:'#PUT_S_G2', 3:'#PUT_S_G3', 4:'#PUT_S_G4', 5:'#PUT_S_G5', 6:'#PUT_S_G6' }
+  };
+
+  function openProjectPDF(ptype, g){
+    const url = PERIODIC_PDFS.projects?.[ptype]?.[g];
+    if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+      alert('⚠️ ضع رابط PDF لمشاريع الطلبة — ' + ptype + ' — الصف ' + g);
+      return;
+    }
+    openInNewTab(url);
+  }
+  function openStationeryPDF(g){
+    const url = PERIODIC_PDFS.stationery?.[g];
+    if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+      alert('⚠️ ضع رابط PDF للمتطلبات القرطاسية — الصف ' + g);
+      return;
+    }
+    openInNewTab(url);
+  }
+
+  /*====================
+    5) أرقام التواصل
+      - خيار يفتح PDF للأرقام العامة
+      - خيار يعرض صفوف 1..6 لفتح PDF لكل صف
+  ====================*/
+  const contactCard = document.getElementById('contactCard');
+  const modalContacts = document.getElementById('modalContacts');
+  const closeContacts = document.getElementById('closeContacts');
+  const contactsHome = document.getElementById('contactsHome');
+  const contactsGrades = document.getElementById('contactsGrades');
+  const contactsGradesGrid = document.getElementById('contactsGradesGrid');
+
+  function showContacts(step){
+    contactsHome.hidden = step!==0;
+    contactsGrades.hidden = step!==1;
+  }
+  function openContacts(){ modalContacts.hidden=false; document.body.style.overflow='hidden'; showContacts(0); }
+  function closeContactsModal(){ modalContacts.hidden=true; document.body.style.overflow=''; }
+
+  contactCard?.addEventListener('click', e=>{ e.preventDefault(); openContacts(); });
+  closeContacts?.addEventListener('click', closeContactsModal);
+  modalContacts?.addEventListener('click', e=>{ if(e.target===modalContacts) closeContactsModal(); });
+  document.getElementById('backContactsHome')?.addEventListener('click', ()=> showContacts(0));
+
+  // خريطة الروابط — بدّل القيم بروابط PDF
+  const CONTACT_PDFS = {
+    general: '#PUT_CONTACTS_GENERAL_PDF',
+    teachers: {
+      1:'#PUT_CONTACTS_G1_PDF',
+      2:'#PUT_CONTACTS_G2_PDF',
+      3:'#PUT_CONTACTS_G3_PDF',
+      4:'#PUT_CONTACTS_G4_PDF',
+      5:'#PUT_CONTACTS_G5_PDF',
+      6:'#PUT_CONTACTS_G6_PDF'
+    }
+  };
+
+  // أزرار الاختيارات
+  document.getElementById('btnGeneralContacts')?.addEventListener('click', ()=>{
+    const url = CONTACT_PDFS.general;
+    if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+      alert('⚠️ ضع رابط PDF في CONTACT_PDFS.general — الأرقام العامة للتواصل');
+      return;
+    }
+    openInNewTab(url);
+  });
+  document.getElementById('btnTeacherPhones')?.addEventListener('click', ()=>{ buildContactsGrades(); showContacts(1); });
+
+  function buildContactsGrades(){
+    contactsGradesGrid.innerHTML='';
+    const labels=['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع','الصف الخامس','الصف السادس'];
+    for(let g=1; g<=6; g++){
+      const b=document.createElement('button');
+      b.className='btn btn-outline'; b.textContent=labels[g-1];
+      b.addEventListener('click', ()=>{
+        const url = CONTACT_PDFS.teachers[g];
+        if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+          alert('⚠️ ضع رابط PDF لهواتف معلمي الصف — ' + labels[g-1]);
+          return;
+        }
+        openInNewTab(url);
+      });
+      contactsGradesGrid.appendChild(b);
+    }
+  }
+
+  /*====================
+    6) أنظمة العمل والسياسات
+      - 8 عناصر، كل عنصر يفتح PDF في تبويب جديد
+  ====================*/
+  const policiesCard = document.getElementById('policiesCard');
+  const modalPolicies = document.getElementById('modalPolicies');
+  const closePolicies = document.getElementById('closePolicies');
+
+  function openPolicies(){ modalPolicies.hidden=false; document.body.style.overflow='hidden'; }
+  function closePoliciesModal(){ modalPolicies.hidden=true; document.body.style.overflow=''; }
+
+  policiesCard?.addEventListener('click', e=>{ e.preventDefault(); openPolicies(); });
+  closePolicies?.addEventListener('click', closePoliciesModal);
+  modalPolicies?.addEventListener('click', e=>{ if(e.target===modalPolicies) closePoliciesModal(); });
+
+  // خريطة الروابط — بدّل القيم بروابط PDF
+  const POLICIES_PDFS = {
+    daily_timing:      '#PUT_POLICY_DAILY_TIMING',
+    apps_hw:           '#PUT_POLICY_APPS_HW',
+    exams_schedules:   '#PUT_POLICY_EXAMS',
+    uniform:           '#PUT_POLICY_UNIFORM',
+    ethics:            '#PUT_POLICY_ETHICS',
+    school_policies:   '#PUT_POLICY_SCHOOL_POLICIES',
+    parent_calendar:   '#PUT_POLICY_PARENT_CALENDAR',
+    surveys:           '#PUT_POLICY_SURVEYS'
+  };
+
+  // ربط الأزرار بالمفاتيح
+  document.querySelectorAll('#policiesGrid [data-policy]')?.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.getAttribute('data-policy');
+      const url = POLICIES_PDFS[key];
+      if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+        alert('⚠️ ضع رابط PDF لهذا البند أولاً. المفتاح: '+ key);
+        return;
+      }
+      openInNewTab(url);
+    });
+  });
+
+  /*====================
+    7) مصادر التعلم
+      - خياران يفتحان PDF في تبويب جديد
+  ====================*/
+  const learningCard = document.getElementById('learningCard');
+  const modalLearning = document.getElementById('modalLearning');
+  const closeLearning = document.getElementById('closeLearning');
+
+  function openLearning(){ modalLearning.hidden=false; document.body.style.overflow='hidden'; }
+  function closeLearningModal(){ modalLearning.hidden=true; document.body.style.overflow=''; }
+
+  learningCard?.addEventListener('click', e=>{ e.preventDefault(); openLearning(); });
+  closeLearning?.addEventListener('click', closeLearningModal);
+  modalLearning?.addEventListener('click', e=>{ if(e.target===modalLearning) closeLearningModal(); });
+
+  // روابط القسم — بدّل القيم بروابط PDF
+  const LEARNING_PDFS = {
+    main:    '#PUT_LEARNING_MAIN_PDF',     // مصادر التعلم الرئيسة
+    support: '#PUT_LEARNING_SUPPORT_PDF'   // مصادر التعلم المساندة
+  };
+
+  document.getElementById('btnLearnMain')?.addEventListener('click', ()=>{
+    const url = LEARNING_PDFS.main;
+    if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+      alert('⚠️ ضع رابط PDF لمصادر التعلم الرئيسة'); return;
+    }
+    openInNewTab(url);
+  });
+  document.getElementById('btnLearnSupport')?.addEventListener('click', ()=>{
+    const url = LEARNING_PDFS.support;
+    if(!url || (typeof url==='string' && url.startsWith('#PUT'))){
+      alert('⚠️ ضع رابط PDF لمصادر التعلم المساندة'); return;
+    }
+    openInNewTab(url);
+  });
+
+  /*====================
+    8) الاختبارات القصيرة
+      - خياران يفتحان PDF في تبويب جديد
+  ====================*/
+  const shortExamsCard = document.getElementById('shortExamsCard');
+  const modalShortExams = document.getElementById('modalShortExams');
+  const closeShortExams = document.getElementById('closeShortExams');
+
+  function openShortExams(){ modalShortExams.hidden=false; document.body.style.overflow='hidden'; }
+  function closeShortExamsModal(){ modalShortExams.hidden=true; document.body.style.overflow=''; }
+
+  shortExamsCard?.addEventListener('click', e=>{ e.preventDefault(); openShortExams(); });
+  closeShortExams?.addEventListener('click', closeShortExamsModal);
+  modalShortExams?.addEventListener('click', e=>{ if(e.target===modalShortExams) closeShortExamsModal(); });
